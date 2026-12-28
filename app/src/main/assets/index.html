@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>NEET Chapter Planner</title>
+<meta name="claude:search" content="A study planner for NEET preparation. Track chapter completion, daily question counts, study time, wake-up time and mess dinner attendance, and view progress charts. Dark mobile app layout.">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07081a;color:#eef0ff;font:14px/1.45 Sora,system-ui,sans-serif}
+#app{max-width:430px;margin:auto;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 14px 90px;background:radial-gradient(120% 50% at 80% 0,#3b1c78,#10153d 55%,#0a0d28)}
+h1{font-size:24px;font-weight:800;margin:6px 0 12px}h2{font-size:16px;margin:20px 0 8px}
+.p{background:#181d4ecc;border:1px solid #35397a;border-radius:18px;padding:14px;margin-bottom:10px}
+.demo{font-size:11px;color:#ffd48a}.m{color:#a7abd9;font-size:12px}
+.r{display:flex;gap:8px;align-items:center;justify-content:space-between}.w{flex-wrap:wrap;justify-content:flex-start}
+button,input,select{font:inherit;color:inherit;background:#252b68;border:1px solid #454b96;border-radius:11px;padding:8px 11px;min-width:0}
+input,select{width:100%;color-scheme:dark}button{cursor:pointer;transition:transform .15s}button:active{transform:scale(.94)}
+.go,.on{background:linear-gradient(120deg,#8b5cf6,#4f6bff);border-color:transparent}
+.map{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-top:10px}.map i{aspect-ratio:1;border-radius:3px;background:#2b3070;cursor:pointer}
+i.s1{background:#38bdf8!important}i.s2{background:#fbbf24!important}i.s3{background:#34d399!important}
+.ch{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #2d326d;cursor:pointer}.ch div{flex:1}
+.dot{width:10px;height:10px;border-radius:5px;background:#555b9c;flex:none}
+svg{width:100%;display:block;margin-top:6px}svg *{cursor:pointer}text{fill:#a7abd9;font-size:9px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px}.heat i{aspect-ratio:1;border-radius:3px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal button{padding:9px 0}.cal .att{background:#15935f}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.big{font-size:24px;font-weight:800}
+.wd{background:linear-gradient(140deg,#4c2a9c,#17235f);border-radius:22px;padding:14px;margin:0}.wide{grid-column:span 2}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;display:flex;background:#0d1033f5;border-top:1px solid #35397a;padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;font-size:11px;padding:5px 0}nav b{display:block;font-size:18px}
+#sheet{position:fixed;inset:auto 0 0;max-width:430px;margin:auto;background:#1b1f55;border-radius:24px 24px 0 0;padding:18px;box-shadow:0 -20px 60px #000a;max-height:75vh;overflow:auto;z-index:2}
+.in{animation:in .25s}@keyframes in{from{opacity:0;transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[data-d]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.hold{box-shadow:inset 0 -44px #8b5cf6;transition:box-shadow .7s linear}
+</style></head><body><div id="app"></div><div id="sheet" hidden></div><nav id="nav"></nav>
+<script>
+const SUB=['Biology','Physics','Physical Chemistry','Inorganic Chemistry','Organic Chemistry'];
+const LIST=[
+"The Living World|Biological Classification|Plant Kingdom|Animal Kingdom|Morphology of Flowering Plants|Anatomy of Flowering Plants|Structural Organization in Animals|Cell - The Unit of Life|Biomolecules|Cell Cycle and Cell Division|Photosynthesis in Higher Plants|Respiration in Plants|Plant Growth and Development|Breathing and Exchange of Gases|Body Fluids and Circulation|Excretory Products & their Elimination|Locomotion & Movement|Neural Control & Coordination|Chemical Coordination & Integration|Sexual Reproduction in Flowering Plant|Human Reproduction|Reproductive Health|Principle of Inheritance and Variation|Molecular Basis of Inheritance|Evolution|Human Health and Diseases|Microbes in Human Welfare|Biotechnology: Principles & Processes|Biotechnology and its Applications|Organisms and Population|Ecosystem|Biodiversity and Conservation",
+"Basic Maths & Calculus (Mathematical Tools)|Vectors|Motion in a straight line|Motion in a plane|Laws of motion|Friction|Work, energy and power|Centre of mass and System of Particles|Rotational Motion|Gravitation|Mechanical Properties of Solids|Mechanical Properties of Fluids|Thermal Properties of matter|Kinetic Theory|Thermodynamics|Oscillations|Waves|Units and Measurements|Electric Charges and Fields|Electrostatic Potential|Current Electricity|Capacitance|Moving Charges and Magnetism|Magnetism and Matter|Electromagnetic Induction|Alternating Current|Electromagnetic Waves|Ray Optics and Optical Instruments|Wave Optics|Dual Nature of Radiation and Matter|Atoms|Nuclei|Semiconductor Electronics: Materials, Devices and Simple Circuits",
+"Some Basic Concept of Chemistry|Solutions|Redox Reaction|Thermodynamics|Equilibrium|Electrochemistry|Chemical Kinetics|Structure of Atom|Surface Chemistry",
+"Classification of Elements and Periodicity in Properties|Chemical Bonding and Molecular Structure|Coordination Compound|The d and f-Block Elements|The p-Block Elements|Salt Analysis",
+"Organic Chemistry: Some Basic Principles and Techniques (IUPAC Naming)|Organic Chemistry: Some Basic Principles and Techniques (Isomerism)|Organic Chemistry: Some Basic Principles and Techniques (GOC)|Hydrocarbon|Haloalkanes and Haloarenes|Alcohols, Ethers and Phenols|Aldehydes, Ketones and Carboxylic Acids|Amines|Biomolecules|Practical Organic Chemistry"];
+const C=LIST.flatMap((l,s)=>l.split('|').map((n,i)=>({n,s,i:i+1,st:0,h:[]})));
+const day=d=>Math.floor((d-d.getTimezoneOffset()*6e4)/864e5);let T=day(new Date());
+const fm=(d,o={day:'numeric',month:'short'})=>new Date(d*864e5).toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
+const Q={},N={},W={},M=new Set,D={};
+const S={};let on=0;
+let tab=0,flt=-1,stf=-1,q='',mon=0,exam='2027-05-02',msg='Loading your saved data…',ready=0;
+const ST=['Not started','Ongoing','','Completed'],$=s=>document.querySelector(s);
+const dur=(a,b)=>b-a+1,pl=n=>n+(n==1?' day':' days'),sum=a=>a.reduce((x,y)=>x+y,0),hm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const tot=c=>{const s=new Set;c.h.forEach(([a,b])=>{for(let d=a;d<=b;d++)s.add(d)});if(c.st==1)for(let d=c.start;d<=T;d++)s.add(d);return s.size};
+const done=()=>C.filter(c=>c.h.length).length,active=()=>C.filter(c=>c.st==1||c.st==2),next=()=>C.find(c=>!c.h.length);
+const qs=d=>sum(Q[d]||[0]),recs=()=>C.filter(c=>c.h.length).map(c=>({c,b:c.h[0][1]}));
+const streak=()=>{let d=qs(T)?T:T-1,n=0;while(qs(d)){n++;d--}return n};
+const left=()=>Math.max(0,Date.parse(exam)/864e5-T);
+const range=n=>[...Array(n)].map((_,i)=>T-n+1+i);
+const act=c=>{const i=C.indexOf(c),b=(a,t)=>`<button class="go" onclick="event.stopPropagation();go(${i},'${a}')">${t}</button>`;return c.st==0?b('start','Start'):c.st==1?b('done','Complete'):b('reopen','Reopen')};
+const nowm=()=>{const d=new Date;return d.getHours()*60+d.getMinutes()},at=(d,m)=>fm(d,{day:'numeric',month:'short',year:'numeric'})+', '+hm(m);
+const times=c=>{const f=c.h[0],l=c.h.length>1&&c.h.at(-1);let t=f?`<br>Started ${at(f[0],f[2])}<br>Completed ${at(f[1],f[3])}`:'';if(l&&c.st!=1)t+=`<br>Reopened ${at(l[0],l[2])}<br>Completed again ${at(l[1],l[3])}`;if(c.st==1)t+=`<br>${f?'Reopened':'Started'} ${at(c.start,c.sm)}`;return t};
+function go(i,a){const c=C[i];if(a=='start'||a=='reopen'){c.st=1;c.start=T;c.sm=nowm()}else{c.st=3;c.h.push([c.start,T,c.sm,nowm()])}render();if(!$('#sheet').hidden)open_(i)}
+const info=c=>c.st==3?pl(tot(c))+' in total':c.h.length?`Reopened, ${pl(tot(c))} in total`:c.st?`${ST[c.st]}, day ${dur(c.start,T)}`:ST[0];
+const row=c=>`<div class="ch" onclick="open_(${C.indexOf(c)})"><i class="dot s${c.st}"></i><div>${c.i}. ${c.n}<div class="m">${info(c)}${times(c)}</div></div></div>`;
+function open_(i){const c=C[i],s=$('#sheet');s.hidden=false;s.innerHTML=`<div class="r"><span class="m">${SUB[c.s]} chapter ${c.i}</span><button onclick="$('#sheet').hidden=true">Close</button></div><h2>${c.n}</h2><p>${info(c)}${c.st==1?(c.h.length?', reopened ':', started ')+at(c.start,c.sm):''}</p><div class="r w" style="margin:12px 0">${act(c)}</div><b>History</b>${c.h.map(([a,b,x,y],k)=>`<p class="m"><b>${k?'Reopen '+k:'First time'}</b><br>${k?'Reopened':'Started'} ${at(a,x)}<br>Completed ${at(b,y)}<br>${pl(dur(a,b))}</p>`).join('')||'<p class="m">No completions yet.</p>'}`}
+const nm=c=>SUB[c.s]+': '+c.n;
+const names=(d,k)=>{const n=N[d];if(!n)return '<div>Chapter names not saved for this day.</div>';return (k!=1?`<div><b>Set 1 (${Q[d][0]})</b>: ${nm(C[n[0]])}</div>`:'')+(k!=0?`<div><b>Set 2 (${Q[d][1]})</b>:${n[1].map(i=>`<div>• ${nm(C[i])}</div>`).join('')||' none'}</div>`:'')};
+function pick(el,d,k){el.closest('.p').querySelector('output').innerHTML=`<div>${fm(d)}</div>`+(Q[d]?names(d,k):'<div>No questions logged.</div>')}
+function chart(t,vals,labs,line,days){if(!vals[0].length)return `<div class="p"><b>${t}</b><p class="m">No data yet.</p></div>`;const n=vals[0].length,max=Math.max(1,...vals.flat()),min=line?Math.min(...vals[0])-10:0,x=i=>8+i*304/n,y=v=>line==2?12+(v-min)/(max-min||1)*88:100-(v-min)/(max-min||1)*88,f=line==2?hm:v=>v;
+let s='';vals.forEach((a,k)=>{const col=k?'#38bdf8':'#a78bfa',tip=(v,i)=>days?`onclick="pick(this,${days[i]}${vals.length>1?','+k:''})"`:`onclick="this.closest('.p').querySelector('output').textContent='${labs[i]}: ${f(v)}'"`;
+if(line)s+=`<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${a.map((v,i)=>x(i)+8+','+y(v))}"/>`+a.map((v,i)=>`<circle cx="${x(i)+8}" cy="${y(v)}" r="5" fill="${col}" ${tip(v,i)}/>`).join('');
+else{const w=304/n/vals.length*.72;s+=a.map((v,i)=>`<rect x="${x(i)+k*w+3}" y="${y(v)}" width="${w}" height="${100-y(v)}" rx="2" fill="${col}" ${tip(v,i)}/>`).join('')}});
+return `<div class="p"><b>${t}</b><svg viewBox="0 0 320 114">${s}<text x="8" y="112">${labs[0]}</text><text x="312" y="112" text-anchor="end">${labs[n-1]}</text></svg><output class="m">Tap a ${line?'point':'bar'} for its value</output></div>`}
+const wake=()=>{const d=range(14).filter(d=>W[d]!=null);return chart('Wake-up trend (higher is earlier)',[d.map(d=>W[d])],d.map(d=>fm(d)),2)};
+function save(){const a=$('#q1').value,b=$('#q2').value;if(a===''&&b==='')return;D.c1=$('#c1').value;Q[T]=[+a,+b];N[T]=[+D.c1,C.flatMap((c,i)=>c.h.length?[i]:[])];render()}
+const opts=v=>SUB.map((s,k)=>`<optgroup label="${s}">${C.map((c,i)=>c.s==k?`<option value="${i}" ${v==i?'selected':''}>${c.n}</option>`:'').join('')}</optgroup>`).join('');
+const num=(id,v)=>`<input id="${id}" inputmode="numeric" placeholder="Count" value="${v??''}" oninput="this.value=this.value.replace(/\\D/g,'')">`;
+const V=[()=>`<h1>Today, ${fm(T)}</h1><div class="p"><div class="r"><div><div class="big">${left()} days</div><div class="m">until NEET</div></div><div style="text-align:right"><div class="big">${done()}/90</div><div class="m">chapters done</div></div></div><div class="map">${C.map((c,i)=>`<i class="s${c.st}" title="${c.n}" onclick="open_(${i})"></i>`).join('')}</div><div class="m">Green done, blue ongoing</div></div>
+<div class="p"><div class="r"><div><div class="m">Studied today</div><div class="big" id="clk">${clock()}</div></div><button class="go" onclick="timer()">${on?'Pause timer':'Start timer'}</button></div></div>
+<h2>Wake-up time</h2><div class="p"><input type="time" value="${W[T]!=null?hm(W[T]):''}" onchange="if(this.value){const[h,m]=this.value.split(':');W[T]=h*60+ +m;render()}"></div>${wake()}
+<h2>Chapter completion</h2><div class="p">${active().map(c=>row(c)+`<div class="r w" style="margin:8px 0">${act(c)}</div>`).join('')||'<p>No active chapters. Start any one from the Planner.</p>'}<button onclick="show(1)">Choose a chapter</button></div>
+<h2>Number of questions</h2><div class="p"><p>Set 1: selected chapter only</p><select id="c1">${opts(D.c1??4)}</select>${num('q1',Q[T]?.[0])}<p style="margin-top:10px">Set 2: all completed chapters (${done()})</p><details class="m" style="margin-bottom:8px"><summary>See chapters</summary>${C.filter(c=>c.h.length).map(c=>`<div>${SUB[c.s]}: ${c.n}</div>`).join('')||'<div>No completed chapters yet.</div>'}</details>${num('q2',Q[T]?.[1])}<button class="go" style="margin-top:10px" onclick="save()">Save questions</button>${range(8).reverse().filter(d=>Q[d]).slice(0,4).map(d=>`<div class="m">${fm(d)}: Set 1 ${Q[d][0]}, Set 2 ${Q[d][1]}<details><summary>Chapters</summary>${names(d)}</details></div>`).join('')}</div>
+<h2>Dinner</h2><div class="p r"><span>Mess dinner today</span><button class="${M.has(T)?'go':''}" data-d="${T}">${M.has(T)?'Attended (hold to undo)':'Hold to mark'}</button></div>`,
+()=>`<h1>Planner</h1><input placeholder="Search chapters" value="${q}" oninput="q=this.value;list()"><div class="r w" style="margin:8px 0">${['All',...SUB].map((s,i)=>`<button class="${flt==i-1?'on':''}" onclick="flt=${i-1};render()">${s}</button>`).join('')}</div><select onchange="stf=+this.value;list()">${['Any status',...ST].map((s,i)=>s&&`<option value="${i-1}" ${stf==i-1?'selected':''}>${s}</option>`).join('')}</select><div id="list"></div>`,
+()=>{const d=range(14),l=d.map(d=>fm(d)),r=recs().sort((a,b)=>a.b-b.b),wk=[...Array(8)].map((_,i)=>range(56).slice(i*7,i*7+7)),ms={};range(70).forEach(d=>{const m=fm(d,{month:'short'});ms[m]=(ms[m]||0)+qs(d)});
+const stat=[[sum(Object.keys(Q).map(qs)),'questions'],[done(),'completed'],[active().length,'in progress'],[(done()/.9).toFixed(1)+'%','of syllabus'],[r.length?(sum(r.map(x=>tot(x.c)))/r.length).toFixed(1):0,'avg days per chapter'],[streak(),'day streak'],[range(7).filter(qs).length+'/7','days practised this week']];
+return `<h1>Progress</h1><div class="g">${stat.map(([v,t])=>`<div class="p" style="margin:0"><div class="big">${v}</div><div class="m">${t}</div></div>`).join('')}</div><br>${chart('Study hours per day',[d.map(d=>+(secs(d)/3600).toFixed(1))],l)}${chart('Daily questions',[d.map(qs)],l,0,d)}${chart('Set 1 (purple) vs Set 2 (blue)',[0,1].map(k=>d.map(d=>Q[d]?.[k]||0)),l,0,d)}${wake()}${r.length?chart('Chapters completed over time',[r.map((_,i)=>i+1)],r.map(x=>fm(x.b)),1)+chart('Days taken per chapter',[r.map(x=>tot(x.c))],r.map(x=>x.c.n)):''}${chart('Weekly questions',[wk.map(w=>sum(w.map(qs)))],wk.map(w=>'Week to '+fm(w[6])))}${chart('Monthly questions',[Object.values(ms)],Object.keys(ms))}<div class="p"><b>Consistency, last 10 weeks</b><div class="heat">${range(70).map(d=>`<i title="${fm(d)}" onclick="$('#hv').textContent='${fm(d)}: ${qs(d)} questions'" style="background:rgba(167,139,250,${.12+Math.min(qs(d)/100,.88)})"></i>`).join('')}</div><output id="hv" class="m">Tap a day</output></div>`},
+()=>{const n=new Date(T*864e5),f=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+mon,1)/864e5,len=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+mon+1,0)).getUTCDate(),days=[...Array(len)].map((_,i)=>f+i);
+return `<h1>Mess</h1><div class="p"><div class="r"><button onclick="mon--;render()">Previous</button><b>${fm(f,{month:'long',year:'numeric'})}</b><button onclick="mon++;render()">Next</button></div><p class="m" style="margin-top:8px">Press and hold a date to mark or unmark it.</p><div class="cal" style="margin-top:12px">${[...'SMTWTFS'].map(x=>`<span class="m">${x}</span>`).join('')}${'<span></span>'.repeat((f+4)%7)}${days.map((d,i)=>`<button class="${M.has(d)?'att':''}" ${d>T?'disabled style="opacity:.35"':''} data-d="${d}">${i+1}</button>`).join('')}</div></div><div class="p"><div class="big">${days.filter(d=>M.has(d)).length}</div>days attended this month</div>`},
+()=>`<h1>Settings</h1><div class="p">NEET exam date<input type="date" value="${exam}" onchange="if(this.value){exam=this.value;render()}"></div><div class="p"><b>Backup and restore</b><p class="m">Your data saves automatically. A backup file is an extra copy; keep it in Google Drive.</p><div class="r w" style="margin:8px 0"><button class="go" onclick="backup()">Save backup</button></div><p class="m">Restore from a backup file</p><input type="file" accept=".json,application/json" onchange="restore(this)">${pend?'<p>Replace all current data with this backup?</p><div class="r w"><button class="go" onclick="apply()">Replace</button><button onclick="pend=0;render()">Cancel</button></div>':''}</div><h2>Quick view</h2><p class="m">Tap a widget to switch between small and wide.</p><div class="g">${[['NEET countdown',left()+' days','Until '+fm(Date.parse(exam)/864e5)],['Next chapter',next()?.n||'All done',next()?SUB[next().s]+', chapter '+next().i:''],['Chapter progress',done()+' of 90',active().length+' in progress'],['Daily questions',qs(T),`Set 1: ${Q[T]?.[0]??0}, Set 2: ${Q[T]?.[1]??0}`],['Study streak',pl(streak()),'Days with questions logged']].map(([t,v,s])=>`<div class="wd" onclick="this.classList.toggle('wide')"><div class="m">${t}</div><b>${v}</b><div class="m">${s}</div></div>`).join('')}<div class="wd"><div class="m">Mess attendance</div><b>${M.has(T)?'Attended today':'Not marked'}</b><br><button class="${arm?'go':''}" onclick="mess()">${arm?'Tap again to confirm':M.has(T)?'Unmark':'Mark'}</button></div><div class="wd"><div class="m">Study timer</div><b id="clk">${clock()}</b><br><button class="go" onclick="timer()">${on?'Pause':'Start'}</button></div></div>`];
+function list(){$('#list').innerHTML=SUB.map((s,k)=>{const a=C.filter(c=>c.s==k&&(flt<0||flt==k)&&(stf<0||c.st==stf)&&c.n.toLowerCase().includes(q.toLowerCase()));return a.length?`<h2>${s}</h2><div class="p">${a.map(c=>row(c)+`<div class="r w" style="margin:8px 0">${act(c)}</div>`).join('')}</div>`:''}).join('')||'<p class="p">No chapters match. Change the search or filters.</p>'}
+function att(d){M.has(d)?M.delete(d):M.add(d);render()}
+function render(){$('#app').innerHTML=(msg?`<div class="demo">${msg}</div>`:'')+V[tab]();if(tab==1)list();persist();$('#nav').innerHTML=[['⌂','Home'],['☰','Planner'],['◔','Progress'],['▦','Mess'],['⚙','Settings']].map(([a,b],i)=>`<button class="${tab==i?'on':''}" onclick="show(${i})"><b>${a}</b>${b}</button>`).join('')}
+function show(i){tab=i;$('#sheet').hidden=true;render();scrollTo(0,0);$('#app').className='';void $('#app').offsetWidth;$('#app').className='in'}
+let ht;const stop=()=>{clearTimeout(ht);document.querySelectorAll('.hold').forEach(e=>e.classList.remove('hold'))};
+document.addEventListener('pointerdown',e=>{stop();const b=e.target.closest('[data-d]');if(!b||b.disabled)return;b.classList.add('hold');ht=setTimeout(()=>att(+b.dataset.d),700)});
+['pointerup','pointercancel','pointerout'].forEach(n=>document.addEventListener(n,stop));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-d]'))e.preventDefault()});
+const secs=d=>(S[d]||0)+(d==T&&on?(Date.now()-on)/1000:0);
+function clock(){const t=Math.floor(secs(T));return [t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')}
+function timer(){if(on){S[T]=secs(T);on=0}else on=Date.now();render()}
+setInterval(()=>{if(ready&&roll())render();const e=$('#clk');if(e)e.textContent=clock()},1000);
+const snap=()=>({app:'neet-planner',ch:C.map(({st,start,sm,h})=>({st,start,sm,h})),Q,N,W,M:[...M],S,exam,D,on});
+const valid=b=>b&&b.app=='neet-planner'&&b.ch.length==90&&b.ch.every(c=>Array.isArray(c.h))&&[b.Q,b.W,b.S,b.D].every(x=>x&&typeof x=='object')&&Array.isArray(b.M)&&!isNaN(Date.parse(b.exam));
+function load(b){b.ch.forEach((c,i)=>Object.assign(C[i],{start:undefined,sm:undefined},c));[[Q,b.Q],[N,b.N||{}],[W,b.W],[S,b.S],[D,b.D]].forEach(([o,n])=>{for(const k in o)delete o[k];Object.assign(o,n)});M.clear();b.M.forEach(d=>M.add(d));exam=b.exam;on=b.on||0;roll()}
+let dl=null,pend=0;
+async function backup(){try{if(!dl)throw 0;await dl.save({filename:'neet-planner-backup-'+new Date(T*864e5).toISOString().slice(0,10)+'.json',data:JSON.stringify(snap())});msg=''}catch(e){msg='Backup file was not saved.'}render();scrollTo(0,0)}
+async function restore(el){try{const b=JSON.parse(await el.files[0].text());if(!valid(b))throw 0;pend=b;msg=''}catch(e){pend=0;msg='This file is not a valid NEET Planner backup.';scrollTo(0,0)}render()}
+function apply(){load(pend);pend=0;msg='Backup restored.';render();scrollTo(0,0)}
+// midnight: move to the new date and split a running timer
+function roll(){const now=day(new Date());if(on){let m;while((m=new Date(on).setHours(24,0,0,0))<=Date.now()){const d=day(new Date(on));S[d]=(S[d]||0)+(m-on)/1000;on=m}}if(now==T)return false;T=now;return true}
+// saving: phone storage at once, then the private account database
+const KEY='neet-planner-v1';let ref=null,last='',ts=0,busy=0;
+const local=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+function persist(){if(!ready)return;const j=JSON.stringify(snap());if(j==last)return;last=j;ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify({ts,j}))}catch(e){}push()}
+async function push(){if(!ref||busy)return;busy=1;const t=ts,j=last;try{await ref.set({ts:t,j});busy=0;if(t!=ts)push()}catch(e){busy=0;msg='Could not save online. Data is kept on this phone only.';render()}}
+function use(x){try{const b=JSON.parse(x.j);if(!valid(b))return;load(b);last=JSON.stringify(snap());ts=x.ts}catch(e){}}
+async function start(){const l=local();if(l)use(l);show(0);
+let note='Online saving is unavailable. Data is kept on this phone only.';
+const timeout=p=>Promise.race([p,new Promise((_,no)=>setTimeout(no,10000))]);
+try{if(window.Android){dl={save:async({filename,data})=>Android.save(filename,data)};note=''}else if(window.claude){claude.use('downloads').then(x=>dl=x);const [db,user]=await timeout(Promise.all([claude.use('db'),claude.use('user')]));
+if(db&&user){const r=db.doc('data/users/'+await user.id()+'/state'),s=await timeout(r.get());ref=r;if(s.exists&&s.data().ts>ts){use(s.data());try{localStorage.setItem(KEY,JSON.stringify({ts,j:last}))}catch(e){}}note=''}}}catch(e){}
+msg=note;ready=1;$('#app').inert=$('#nav').inert=false;render();if(ts)push()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&roll())render()});
+let arm=0;function mess(){if(arm){clearTimeout(arm);arm=0;att(T)}else{arm=setTimeout(()=>{arm=0;render()},3000);render()}}
+$('#app').inert=$('#nav').inert=true;start();
+</script></body></html>
