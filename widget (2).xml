@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp" android:background="@drawable/widget_bg">
+  <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#A7ABD9" android:textSize="12sp"/>
+  <TextView android:id="@+id/value" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#EEF0FF" android:textSize="18sp" android:textStyle="bold" android:maxLines="3" android:ellipsize="end"/>
+  <Chronometer android:id="@+id/clock" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#EEF0FF" android:textSize="22sp" android:textStyle="bold" android:visibility="gone"/>
+  <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#A7ABD9" android:textSize="12sp"/>
+  <TextView android:id="@+id/button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:paddingHorizontal="14dp" android:paddingVertical="7dp" android:background="#6D4BE8" android:textColor="#FFFFFF" android:textSize="13sp" android:visibility="gone"/>
+</LinearLayout>
